@@ -81,6 +81,31 @@ bool isInDebugMode() {
   return inDebugMode;
 }
 
+/*
+ * Reduce a URL to its API path, for inclusion in an error report.
+ * The server address (scheme, host, port and any sub-path before "/api/"),
+ * query string and fragment are all removed.
+ *
+ * e.g. "https://my.server.com/inventree/api/part/1/?search=abc" -> "/api/part/1/"
+ */
+String sentryUrlPath(String url) {
+  final Uri? uri = Uri.tryParse(url.trim());
+
+  if (uri == null) {
+    return "";
+  }
+
+  String path = uri.path;
+
+  final int idx = path.indexOf("/api/");
+
+  if (idx > 0) {
+    path = path.substring(idx);
+  }
+
+  return path;
+}
+
 Future<bool> sentryReportMessage(
   String message, {
   Map<String, String>? context,

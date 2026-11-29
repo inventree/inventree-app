@@ -281,10 +281,112 @@ class APIFormField {
 
     final APIResponse response = await InvenTreeAPI().get(url, params: filters);
 
-    if (response.successful()) {
-      initial_data = response.data;
+    if (response.successful() && setInitialData(response.data, url: url)) {
       formHandler?.onValueChanged(name, value);
     }
+  }
+
+  /*
+   * Set the initial data for a related field.
+   * Only a JSON object (Map) is a valid related item -
+   * any other data is rejected (and reported), rather than crashing the form later.
+   * Returns true if the data was accepted.
+   */
+  bool setInitialData(dynamic data, {String url = ""}) {
+    if (data is Map<String, dynamic>) {
+      initial_data = data;
+      return true;
+    }
+
+    initial_data = null;
+
+    reportInvalidRelatedItem(
+      "loadInitialData",
+      data,
+      url: url,
+      message: "Invalid initial data for related field",
+    );
+
+    return false;
+  }
+
+  /*
+   * Extract the list of related items from a search response.
+   * Any items which are not JSON objects are discarded (and reported).
+   */
+  List<dynamic> relatedFieldResults(APIResponse response, {String url = ""}) {
+    final List<dynamic> results = response.resultsList();
+    final List<dynamic> items = results
+        .whereType<Map<String, dynamic>>()
+        .toList();
+
+    if (items.length != results.length) {
+      reportInvalidRelatedItem(
+        "relatedFieldResults",
+        results.firstWhere((item) => item is! Map<String, dynamic>),
+        url: url,
+        message: "Invalid search results for related field",
+      );
+    }
+
+    return items;
+  }
+
+  /*
+   * Return the primary key value for a selected related item.
+   * Returns null if the item is null, or not a valid related item.
+   */
+  dynamic relatedItemPk(dynamic item, {String source = "relatedItemPk"}) {
+    if (item == null) {
+      return null;
+    }
+
+    if (item is Map) {
+      return item[pk_field];
+    }
+
+    reportInvalidRelatedItem(
+      source,
+      item,
+      message: "Invalid item selected for related field",
+    );
+
+    return null;
+  }
+
+  /*
+   * Context information about this field, to be included in error reports.
+   * Note: Field values and item contents are not included, only their types.
+   */
+  Map<String, String> sentryContext({dynamic item, String url = ""}) {
+    return {
+      "field": name,
+      "type": type,
+      "model": model,
+      "api_url": sentryUrlPath(api_url),
+      "pk_field": pk_field,
+      "parent": parent,
+      "nested": nested.toString(),
+      "valueType": value.runtimeType.toString(),
+      "itemType": item.runtimeType.toString(),
+      if (item is List) "itemLength": item.length.toString(),
+      if (url.isNotEmpty) "url": sentryUrlPath(url),
+    };
+  }
+
+  // Report an unexpected (non-Map) related item to sentry
+  void reportInvalidRelatedItem(
+    String source,
+    dynamic item, {
+    String url = "",
+    String message = "Invalid related field item",
+  }) {
+    sentryReportError(
+      "APIFormField.$source",
+      "$message: expected Map, got ${item.runtimeType}",
+      StackTrace.current,
+      context: sentryContext(item: item, url: url),
+    );
   }
 
   // Construct a widget for this input
@@ -545,7 +647,7 @@ class APIFormField {
         );
 
         if (response.isValid()) {
-          return response.resultsList();
+          return relatedFieldResults(response, url: api_url);
         } else {
           return [];
         }
@@ -558,18 +660,10 @@ class APIFormField {
         ),
       ),
       onChanged: (item) {
-        if (item != null) {
-          setFieldValue(item[pk_field]);
-        } else {
-          setFieldValue(null);
-        }
+        setFieldValue(relatedItemPk(item, source: "onChanged"));
       },
       onSaved: (item) {
-        if (item != null) {
-          setFieldValue(item[pk_field]);
-        } else {
-          setFieldValue(null);
-        }
+        setFieldValue(relatedItemPk(item, source: "onSaved"));
       },
       itemAsString: (dynamic item) {
         Map<String, dynamic> data = item as Map<String, dynamic>;
@@ -1599,7 +1693,6 @@ class APIFormWidgetState extends State<APIFormWidget> {
         return;
       case 400:
         // Form submission / validation error
-        print("error: ${response.toString()}");
         showErrorSnack(L10().formError, response);
 
         // Update field errors
