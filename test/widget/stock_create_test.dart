@@ -22,6 +22,7 @@ import "package:inventree/widget/part/part_detail.dart";
 import "package:inventree/widget/refreshable_state.dart";
 import "package:inventree/widget/stock/location_display.dart";
 import "package:inventree/widget/stock/stock_detail.dart";
+import "package:inventree/widget/stock/stock_list.dart";
 
 import "../setup.dart";
 import "harness.dart";
@@ -301,11 +302,43 @@ void main() {
         );
         await idle(tester);
 
-        // The (paginated) stock list loads separately from the screen
+        // The stock list is paginated, and the part may have more stock items
+        // than fit on the first page - so search for each new item by serial
+        final Finder stockList = find.byType(PaginatedStockItemList);
+
+        await waitUntil(
+          tester,
+          () => stockList.evaluate().isNotEmpty,
+          reason: "stock list is displayed: ${screenText(tester)}",
+        );
+
+        await tester.tap(
+          find.descendant(of: stockList, matching: find.byIcon(Icons.search)),
+        );
+        await idle(tester);
+
+        final Finder searchField = find.descendant(
+          of: stockList,
+          matching: find.byType(TextFormField),
+        );
+
         for (final String serial in serials) {
+          await tester.enterText(searchField, serial);
+          await idle(tester);
+
           await waitUntil(
             tester,
-            () => find.textContaining(serial).evaluate().isNotEmpty,
+            // Match only (non-editable) Text widgets in the results,
+            // as the search input itself also contains the serial number
+            () => find
+                .descendant(
+                  of: stockList,
+                  matching: find.byWidgetPredicate(
+                    (w) => w is Text && (w.data ?? "").contains(serial),
+                  ),
+                )
+                .evaluate()
+                .isNotEmpty,
             reason:
                 "serial number ${serial} in stock tab: ${screenText(tester)}",
           );

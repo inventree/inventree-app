@@ -34,9 +34,19 @@ void main() {
       }
 
       // Filter by parent category ("Electronics")
+      // Note: The demo dataset is updated upstream, so avoid exact counts
       results = await InvenTreePartCategory().list(filters: {"parent": "1"});
 
-      expect(results.length, equals(6));
+      expect(results.length, lessThan(28));
+
+      for (var result in results) {
+        expect((result as InvenTreePartCategory).parentId, equals(1));
+      }
+
+      expect(
+        results.map((result) => (result as InvenTreePartCategory).name),
+        containsAll(["Connectors", "IC", "Passives", "PCB", "PCBA", "Wire"]),
+      );
     });
   });
 
@@ -62,9 +72,19 @@ void main() {
       }
 
       // Filter by category ("Enclosures")
+      // Note: The demo dataset is updated upstream, so avoid exact counts
       results = await InvenTreePart().list(filters: {"category": "15"});
 
-      expect(results.length, equals(5));
+      expect(results.length, lessThan(410));
+
+      for (var result in results) {
+        expect((result as InvenTreePart).categoryId, equals(15));
+      }
+
+      expect(
+        results.map((result) => (result as InvenTreePart).name),
+        containsAll(["1551ABK", "1551ACLR", "1551AGY", "1553WDBK", "1591BTBU"]),
+      );
     });
 
     test("Part Detail", () async {
