@@ -22,6 +22,7 @@ class _InvenTreeBarcodeSettingsState
   int barcodeScanDelay = 500;
   int barcodeScanType = BARCODE_CONTROLLER_CAMERA;
   bool barcodeScanSingle = false;
+  bool barcodeScanLinear = false;
 
   final TextEditingController _barcodeScanDelayController =
       TextEditingController();
@@ -44,6 +45,10 @@ class _InvenTreeBarcodeSettingsState
             as int;
     barcodeScanSingle = await InvenTreeSettingsManager().getBool(
       INV_BARCODE_SCAN_SINGLE,
+      false,
+    );
+    barcodeScanLinear = await InvenTreeSettingsManager().getBool(
+      INV_BARCODE_SCAN_LINEAR,
       false,
     );
 
@@ -191,6 +196,23 @@ class _InvenTreeBarcodeSettingsState
                   );
                   setState(() {
                     barcodeScanSingle = v;
+                  });
+                },
+              ),
+            ),
+            ListTile(
+              title: Text(L10().scanModeLinear),
+              subtitle: Text(L10().scanModeLinearDetail),
+              leading: Icon(TablerIcons.barcode),
+              trailing: Switch(
+                value: barcodeScanLinear,
+                onChanged: (bool v) {
+                  InvenTreeSettingsManager().setValue(
+                    INV_BARCODE_SCAN_LINEAR,
+                    v,
+                  );
+                  setState(() {
+                    barcodeScanLinear = v;
                   });
                 },
               ),
