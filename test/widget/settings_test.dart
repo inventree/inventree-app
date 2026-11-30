@@ -183,6 +183,7 @@ void main() {
     testWidgets("Barcode Settings", (tester) async {
       await checkSwitchSettings(tester, InvenTreeBarcodeSettingsWidget(), [
         SwitchSetting(L10().barcodeScanSingle, INV_BARCODE_SCAN_SINGLE, false),
+        SwitchSetting(L10().scanModeLinear, INV_BARCODE_SCAN_LINEAR, false),
       ]);
     });
 

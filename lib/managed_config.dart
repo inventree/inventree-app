@@ -159,6 +159,7 @@ const List<ManagedSetting> MANAGED_SETTINGS = [
     maximum: 2500,
   ),
   ManagedSetting(INV_BARCODE_SCAN_SINGLE, ManagedSettingType.boolean),
+  ManagedSetting(INV_BARCODE_SCAN_LINEAR, ManagedSettingType.boolean),
 
   // Part settings
   ManagedSetting(INV_PART_SHOW_BOM, ManagedSettingType.boolean),

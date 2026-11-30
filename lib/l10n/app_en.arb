@@ -1898,6 +1898,15 @@
   "switchCamera": "Switch Camera",
   "@switchCamera": {},
 
+  "scanModeLinear": "Linear barcode mode",
+  "@scanModeLinear": {},
+
+  "scanModeLinearDetail": "Use a narrow scan area for linear barcodes in the camera scanner",
+  "@scanModeLinearDetail": {},
+
+  "scanModeSquare": "QR / 2D code mode",
+  "@scanModeSquare": {},
+
   "system": "System",
   "@system": {},
 
