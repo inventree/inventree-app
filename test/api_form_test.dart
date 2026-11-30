@@ -5,6 +5,7 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:inventree/api.dart";
 import "package:inventree/api_form.dart";
+import "package:inventree/inventree/sentry.dart";
 
 void main() {
   group("Form Response Data:", () {
@@ -227,6 +228,156 @@ void main() {
       invalid.definition = {"filters": 1, "instance_filters": []};
 
       expect(invalid.filters, isEmpty);
+    });
+  });
+
+  // Regression tests for:
+  // TypeError: type 'String' is not a subtype of type 'int' of 'index'
+  // (a non-Map related item crashed the form on submit)
+  group("Related Field Items:", () {
+    APIFormField relatedField({String? pkField}) {
+      final field = APIFormField("plugin", {
+        if (pkField != null) "pk_field": pkField,
+      });
+
+      field.definition = {
+        "type": "related field",
+        "model": "pluginconfig",
+        "api_url": "/api/plugins/",
+      };
+
+      return field;
+    }
+
+    test("Item PK", () async {
+      final field = relatedField();
+
+      expect(field.relatedItemPk(null), isNull);
+      expect(field.relatedItemPk({"pk": 3, "name": "x"}), equals(3));
+
+      // Custom primary key field
+      expect(
+        relatedField(pkField: "key").relatedItemPk({"pk": 1, "key": "zebra"}),
+        equals("zebra"),
+      );
+    });
+
+    test("Invalid Item PK", () async {
+      final field = relatedField(pkField: "key");
+
+      // These previously threw a TypeError
+      expect(field.relatedItemPk([1, 2, 3]), isNull);
+      expect(field.relatedItemPk(["a", "b"]), isNull);
+      expect(field.relatedItemPk("zebra"), isNull);
+      expect(field.relatedItemPk(7), isNull);
+    });
+
+    test("Initial Data", () async {
+      final field = relatedField();
+
+      expect(field.setInitialData({"pk": 1}), isTrue);
+      expect(field.initial_data, equals({"pk": 1}));
+
+      // Invalid data is rejected, and clears any previous data
+      for (final data in [
+        [
+          {"pk": 1},
+        ],
+        "text",
+        1,
+        null,
+      ]) {
+        field.setInitialData({"pk": 1});
+        expect(field.setInitialData(data, url: "/api/plugins/x/"), isFalse);
+        expect(field.initial_data, isNull);
+      }
+    });
+
+    test("Search Results", () async {
+      final field = relatedField();
+
+      // Paginated results
+      expect(
+        field.relatedFieldResults(
+          APIResponse(
+            statusCode: 200,
+            data: {
+              "count": 2,
+              "results": [
+                {"pk": 1},
+                {"pk": 2},
+              ],
+            },
+          ),
+        ),
+        equals([
+          {"pk": 1},
+          {"pk": 2},
+        ]),
+      );
+
+      // Non-object items are discarded
+      expect(
+        field.relatedFieldResults(
+          APIResponse(
+            statusCode: 200,
+            data: [
+              {"pk": 1},
+              "text",
+              [1, 2],
+              3,
+            ],
+          ),
+        ),
+        equals([
+          {"pk": 1},
+        ]),
+      );
+
+      expect(
+        field.relatedFieldResults(APIResponse(statusCode: 200, data: "text")),
+        isEmpty,
+      );
+    });
+
+    test("Sentry Context", () async {
+      final field = relatedField(pkField: "key");
+
+      final context = field.sentryContext(
+        item: ["a", "b"],
+        url: "https://my.server.com/inventree/api/plugins/x/?mixin=labels",
+      );
+
+      expect(context["field"], equals("plugin"));
+      expect(context["type"], equals("related field"));
+      expect(context["model"], equals("pluginconfig"));
+      expect(context["api_url"], equals("/api/plugins/"));
+      expect(context["pk_field"], equals("key"));
+      expect(context["itemType"], equals("List<String>"));
+      expect(context["itemLength"], equals("2"));
+
+      // Server address and query string are removed
+      expect(context["url"], equals("/api/plugins/x/"));
+
+      // Item contents are not included
+      expect(context.values.any((v) => v.contains("a, b")), isFalse);
+    });
+  });
+
+  group("Sentry URL Path:", () {
+    test("Strip Server and Query", () async {
+      expect(sentryUrlPath(""), equals(""));
+      expect(sentryUrlPath("/api/part/1/"), equals("/api/part/1/"));
+      expect(sentryUrlPath("/api/part/?search=abc"), equals("/api/part/"));
+      expect(
+        sentryUrlPath("https://my.server.com:8000/api/part/1/?a=b#frag"),
+        equals("/api/part/1/"),
+      );
+      expect(
+        sentryUrlPath("https://my.server.com/inventree/api/part/1/"),
+        equals("/api/part/1/"),
+      );
+      expect(sentryUrlPath("part/1/?a=b"), equals("part/1/"));
     });
   });
 
