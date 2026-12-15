@@ -30,7 +30,7 @@
   "@mfaRegistrationRequiredDetail": {},
   "mfaTitle": "Multi-Factor Authentication",
   "@mfaTitle": {},
-  "mfaTrustDevice": "Trust this device",
+  "mfaTrustDevice": "E készülék megjelölése megbízhatóként",
   "@mfaTrustDevice": {},
   "mfaTrustDeviceDetail": "Skip multi-factor authentication on this device for a period of time",
   "@mfaTrustDeviceDetail": {},
@@ -82,7 +82,7 @@
   "@allocated": {},
   "allocatedFilterDetail": "Show allocated items",
   "@allocatedFilterDetail": {},
-  "allocatedItem": "Allocated Item",
+  "allocatedItem": "Foglalt tétel",
   "@allocatedItem": {},
   "allocatedStock": "Lefoglalt Készlet",
   "@allocatedStock": {},
@@ -186,9 +186,9 @@
   "@barcodeScanContext": {},
   "barcodeScanData": "Barcode Data",
   "@barcodeScanData": {},
-  "barcodeScanFailed": "Failed",
+  "barcodeScanFailed": "Megbukott",
   "@barcodeScanFailed": {},
-  "barcodeScanSuccess": "Success",
+  "barcodeScanSuccess": "Sikeres",
   "@barcodeScanSuccess": {},
   "barcodeScanNoResponse": "No response received from server",
   "@barcodeScanNoResponse": {},
@@ -222,7 +222,7 @@
   "@build": {},
   "buildOrder": "Build Order",
   "@buildOrder": {},
-  "buildOrderCreate": "New Build Order",
+  "buildOrderCreate": "Új gyártási utasítás",
   "@buildOrderCreate": {},
   "buildOrders": "Gyártási utasítások",
   "@buildOrders": {},
@@ -286,7 +286,7 @@
   "@completionDate": {},
   "configureServer": "Kiszolgáló beállítások konfigurálása",
   "@configureServer": {},
-  "consume": "Consume",
+  "consume": "Felhasználás",
   "@consume": {},
   "consumeDetail": "Allocated stock will be consumed, not transferred",
   "@consumeDetail": {},
@@ -338,7 +338,7 @@
   "@darkMode": {},
   "darkModeEnable": "Sötét mód engedélyezése",
   "@darkModeEnable": {},
-  "showPkValue": "Show ID",
+  "showPkValue": "Azonosító megjelenítése",
   "@showPkValue": {},
   "showPkValueDetail": "Display the internal ID (PK) value for parts, stock items and other objects",
   "@showPkValueDetail": {},
@@ -370,7 +370,7 @@
   "@destroyed": {},
   "copiedToClipboard": "Copied to clipboard",
   "@copiedToClipboard": {},
-  "copyToClipboard": "Copy",
+  "copyToClipboard": "Másolás",
   "@copyToClipboard": {},
   "details": "Részletek",
   "@details": {
@@ -704,7 +704,7 @@
   "@notes": {
     "description": "Notes"
   },
-  "noNotesFound": "No notes found",
+  "noNotesFound": "Nem található jegyzet",
   "@noNotesFound": {},
   "notifications": "Értesítések",
   "@notifications": {},
@@ -968,7 +968,7 @@
   "@required": {
     "description": "This field is required"
   },
-  "requiredParts": "Required Parts",
+  "requiredParts": "Szükséges alkatrészek",
   "@requiredParts": {},
   "response400": "Rossz kérés",
   "@response400": {},
@@ -1092,7 +1092,7 @@
   "@serverApiVersion": {},
   "serverAuthenticationError": "Hitelesítési hiba",
   "@serverAuthenticationError": {},
-  "sessionExpired": "Session Expired",
+  "sessionExpired": "Lejárt a munkamenet",
   "@sessionExpired": {},
   "sessionExpiredDetail": "Your session has expired. Please sign in again.",
   "@sessionExpiredDetail": {},
@@ -1234,7 +1234,7 @@
   },
   "stockLocations": "Készlethelyek",
   "@stockLocations": {},
-  "stockSettings": "Stock Settings",
+  "stockSettings": "Készlet beállítások",
   "@stockSettings": {},
   "stockTopLevel": "Legfelső szintű készlet hely",
   "@stockTopLevel": {},
@@ -1276,6 +1276,12 @@
   "@supplierReference": {},
   "switchCamera": "Kamera váltása",
   "@switchCamera": {},
+  "scanModeLinear": "Linear barcode mode",
+  "@scanModeLinear": {},
+  "scanModeLinearDetail": "Use a narrow scan area for linear barcodes in the camera scanner",
+  "@scanModeLinearDetail": {},
+  "scanModeSquare": "QR / 2D code mode",
+  "@scanModeSquare": {},
   "system": "Rendszer",
   "@system": {},
   "takePicture": "Fotó készítése",
@@ -1432,7 +1438,7 @@
   "@currency": {},
   "priceBreaks": "Ársávok",
   "@priceBreaks": {},
-  "appBuild": "Build",
+  "appBuild": "Gyártás",
   "@appBuild": {
     "description": "Application build number label (e.g. 1.2.3 - Build 45)"
   },
@@ -1448,7 +1454,7 @@
       }
     }
   },
-  "reset": "Reset",
+  "reset": "Visszaállítás",
   "@reset": {},
   "serialNumberShort": "SN {serial}",
   "@serialNumberShort": {
@@ -1482,8 +1488,8 @@
       }
     }
   },
-  "zoomIn": "Zoom In",
+  "zoomIn": "Nagyítás",
   "@zoomIn": {},
-  "zoomOut": "Zoom Out",
+  "zoomOut": "Kicsinyítés",
   "@zoomOut": {}
 }
