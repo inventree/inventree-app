@@ -19,7 +19,18 @@ For another server with the demo dataset:
 fvm flutter test integration_test --dart-define=E2E_SERVER=<url> --dart-define=E2E_USERNAME=<user> --dart-define=E2E_PASSWORD=<password>
 ```
 
-The tests select "InvenTree Demo" in the app, so another server also needs a way to add its profile first. This is not done yet.
+The tests then add that server in the app first. Write the URL without a trailing slash.
+
+For a server on your own machine, make its port available on the device and use `http://localhost:8000`:
+
+```
+adb reverse tcp:8000 tcp:8000
+```
+
+## CI
+
+`.github/workflows/integration.yaml` runs the tests on an Android emulator, against an InvenTree server with the demo dataset
+which it starts itself. If they fail, the server log and the device log are attached to the run.
 
 ## Layout
 

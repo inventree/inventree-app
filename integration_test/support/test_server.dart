@@ -4,10 +4,12 @@ import "dart:io";
 
 import "package:http/http.dart" as http;
 
-// Override with --dart-define, e.g. to use a local server
+const String demoServerUrl = "https://demo.inventree.org";
+
+// Override with --dart-define, e.g. to use a local server. Without a trailing slash
 const String e2eServer = String.fromEnvironment(
   "E2E_SERVER",
-  defaultValue: "https://demo.inventree.org",
+  defaultValue: demoServerUrl,
 );
 
 // Published demo account: full access, but not a superuser

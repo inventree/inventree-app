@@ -8,6 +8,7 @@ import "package:inventree/settings/select_server.dart";
 import "package:inventree/widget/home.dart";
 
 import "../support/screen.dart";
+import "../support/test_server.dart";
 
 // The home screen, the server list, login and logout
 class ServerRobot {
@@ -15,7 +16,11 @@ class ServerRobot {
 
   final Screen screen;
 
-  static const String demoServer = "InvenTree Demo";
+  // The app adds the demo server on a fresh install, any other server is added by the test
+  static const bool usesDemoServer = e2eServer == demoServerUrl;
+  static const String serverName = usesDemoServer
+      ? "InvenTree Demo"
+      : "E2E Server";
 
   Finder get _home => find.byType(InvenTreeHomePage);
   Finder get _login => find.byType(InvenTreeLoginWidget);
@@ -57,10 +62,35 @@ class ServerRobot {
     );
   }
 
-  Future<void> selectDemoServer() async {
+  // From the server list. Does nothing for the demo server
+  Future<void> addServer() async {
+    if (usesDemoServer) return;
+
     await screen.tap(
-      screen.row(InvenTreeSelectServerWidget, demoServer),
-      "'${demoServer}' in the server list",
+      find.descendant(
+        of: find.byType(InvenTreeSelectServerWidget),
+        matching: find.byIcon(TablerIcons.circle_plus),
+      ),
+      "the add button of the server list",
+    );
+    await screen.enter("Profile Name", serverName);
+    await screen.enter("Server", e2eServer);
+    await screen.tap(
+      find.descendant(
+        of: find.descendant(
+          of: find.byType(ProfileEditWidget),
+          matching: find.byType(AppBar),
+        ),
+        matching: find.byIcon(TablerIcons.circle_check),
+      ),
+      "the save button of the server profile",
+    );
+  }
+
+  Future<void> selectServer() async {
+    await screen.tap(
+      screen.row(InvenTreeSelectServerWidget, serverName),
+      "'${serverName}' in the server list",
     );
   }
 
@@ -80,17 +110,23 @@ class ServerRobot {
 
   // From the server list
   Future<void> logout() async {
-    await screen.tap(find.byTooltip("Actions"), "the Actions button");
+    await screen.tap(
+      find.descendant(
+        of: screen.row(InvenTreeSelectServerWidget, serverName),
+        matching: find.byTooltip("Actions"),
+      ),
+      "the Actions button of '${serverName}'",
+    );
     await screen.tap(find.text("Logout Profile"), "'Logout Profile'");
   }
 
   // The app shows these only after it has loaded what the user may do
   Future<void> expectConnectedHome() async {
     await screen.waitFor(
-      "the home screen of '${demoServer}' with Parts and Stock",
+      "the home screen of '${serverName}' with Parts and Stock",
       () =>
           _home.evaluate().length == 1 &&
-          screen.textsIn(_home).contains(demoServer) &&
+          screen.textsIn(_home).contains(serverName) &&
           _tile("Parts").evaluate().length == 1 &&
           _tile("Stock").evaluate().length == 1,
     );
