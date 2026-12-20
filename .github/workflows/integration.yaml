@@ -99,7 +99,8 @@ jobs:
           curl --silent --show-error --fail --retry 60 --retry-delay 2 --retry-all-errors --max-time 10 \
             --output /dev/null --user allaccess:nolimits http://localhost:8000/api/user/me/
 
-      # adb reverse to make localhost available to the emulator
+      # adb reverse to make localhost available to the emulator.
+      # A hang fails after 15 minutes, with a screenshot of the device
       - name: Run Integration Tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -115,14 +116,15 @@ jobs:
             adb reverse tcp:8000 tcp:8000
             adb logcat -c
             adb logcat > device.log 2>&1 &
-            fvm flutter test integration_test --dart-define=E2E_SERVER=http://localhost:8000
+            timeout 15m fvm flutter test integration_test --dart-define=E2E_SERVER=http://localhost:8000 || { adb exec-out screencap -p > screen.png; exit 1; }
 
       - name: Upload Logs
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: integration-test-logs
           path: |
             inventree_server.log
             device.log
+            screen.png
           if-no-files-found: ignore
