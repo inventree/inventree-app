@@ -1,0 +1,130 @@
+# Run the end-to-end tests on an Android emulator, against a local InvenTree server
+
+name: Integration Tests
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  INVENTREE_SITE_URL: http://localhost:8000
+  # The tests check the server with basic authentication, which is off by default
+  INVENTREE_AUTH_METHODS: '{"basic": true}'
+  INVENTREE_DB_ENGINE: django.db.backends.sqlite3
+  INVENTREE_DB_NAME: ../inventree_unit_test_db.sqlite3
+  INVENTREE_MEDIA_ROOT: ../test_inventree_media
+  INVENTREE_STATIC_ROOT: ../test_inventree_static
+  INVENTREE_BACKUP_DIR: ../test_inventree_backup
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Install Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: 3.12
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup FVM
+        id: fvm-config-action
+        uses: kuhnroyal/flutter-fvm-config-action@v2
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.fvm-config-action.outputs.FLUTTER_VERSION }}
+          channel: ${{ steps.fvm-config-action.outputs.FLUTTER_CHANNEL }}
+          cache: true
+
+      - name: Collect Translation Files
+        run: |
+          cd lib/l10n
+          python collect_translations.py
+
+      # The emulator needs hardware acceleration to be usable
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Build before the emulator starts, so that they do not compete for memory.
+      # The test run builds again, but reuses most of this
+      - name: Build App
+        run: |
+          dart pub global activate fvm
+          fvm install
+          fvm flutter pub get
+          fvm flutter build apk --debug --target-platform android-x64
+
+      - name: Start InvenTree Server
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-dev python3-pip python3-venv python3-wheel g++
+          pip3 install invoke
+          git clone --depth 1 https://github.com/inventree/inventree ./inventree_server
+          cd inventree_server
+          invoke install
+          invoke migrate
+          invoke dev.setup-test -i --bulk
+          nohup invoke dev.server -a 127.0.0.1:8000 > ../inventree_server.log 2>&1 &
+
+      - name: Wait for InvenTree Server
+        run: |
+          curl --silent --show-error --fail --retry 60 --retry-delay 2 --retry-all-errors --max-time 10 \
+            --output /dev/null --user allaccess:nolimits http://localhost:8000/api/user/me/
+
+      # adb reverse to make localhost available to the emulator.
+      # A hang fails after 15 minutes, with a screenshot of the device
+      - name: Run Integration Tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          ram-size: 4096M
+          disk-size: 6G
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb reverse tcp:8000 tcp:8000
+            adb logcat -c
+            adb logcat > device.log 2>&1 &
+            timeout 15m fvm flutter test integration_test --dart-define=E2E_SERVER=http://localhost:8000 || { adb exec-out screencap -p > screen.png; exit 1; }
+
+      - name: Upload Logs
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-test-logs
+          path: |
+            inventree_server.log
+            device.log
+            screen.png
+          if-no-files-found: ignore
