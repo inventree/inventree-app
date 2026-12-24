@@ -108,7 +108,8 @@ class _SOLineDetailWidgetState extends RefreshableState<SoLineDetailWidget> {
   List<SpeedDialChild> actionButtons(BuildContext context) {
     List<SpeedDialChild> buttons = [];
 
-    if (order != null && order!.isOpen) {
+    // Allocating stock requires "change" permission for the sales order
+    if (order != null && order!.isOpen && order!.canEdit) {
       buttons.add(
         SpeedDialChild(
           child: Icon(TablerIcons.transition_right, color: COLOR_ACTION),
