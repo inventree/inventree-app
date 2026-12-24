@@ -51,6 +51,7 @@ class _PurchaseOrderDetailState
   int extraLineCount = 0;
 
   InvenTreeStockLocation? destination;
+  InvenTreeCompany? receivingCompany;
 
   int completedLines = 0;
   int attachmentCount = 0;
@@ -140,6 +141,18 @@ class _PurchaseOrderDetailState
         );
       }
 
+      if (widget.order.canHold) {
+        actions.add(
+          SpeedDialChild(
+            child: Icon(TablerIcons.player_pause, color: COLOR_WARNING),
+            label: L10().holdOrder,
+            onTap: () async {
+              _holdOrder(context);
+            },
+          ),
+        );
+      }
+
       if (widget.order.isOpen) {
         actions.add(
           SpeedDialChild(
@@ -218,6 +231,22 @@ class _PurchaseOrderDetailState
       method: "POST",
       onSuccess: (data) async {
         refresh(context);
+      },
+    );
+  }
+
+  /// Place this order on hold
+  Future<void> _holdOrder(BuildContext context) async {
+    confirmationDialog(
+      L10().holdOrder,
+      L10().holdOrderConfirm,
+      icon: TablerIcons.player_pause,
+      color: COLOR_WARNING,
+      acceptText: L10().hold,
+      onAccept: () async {
+        widget.order.holdOrder().then((dynamic) {
+          refresh(context);
+        });
       },
     );
   }
@@ -346,6 +375,22 @@ class _PurchaseOrderDetailState
       }
     }
 
+    if (widget.order.receivingCompanyId > 0) {
+      InvenTreeCompany().get(widget.order.receivingCompanyId).then((
+        InvenTreeModel? company,
+      ) {
+        if (mounted) {
+          setState(() {
+            receivingCompany = company is InvenTreeCompany ? company : null;
+          });
+        }
+      });
+    } else if (mounted) {
+      setState(() {
+        receivingCompany = null;
+      });
+    }
+
     // Count number of "extra line items" against this order
     InvenTreePOExtraLineItem()
         .count(filters: {"order": widget.order.pk.toString()})
@@ -374,6 +419,7 @@ class _PurchaseOrderDetailState
       context,
       L10().purchaseOrderEdit,
       fields: fields,
+      formHandler: PurchaseOrderFormState(),
       onSuccess: (data) async {
         refresh(context);
         showSnackIcon(L10().purchaseOrderUpdated, success: true);
@@ -440,6 +486,40 @@ class _PurchaseOrderDetailState
           title: Text(L10().supplierReference),
           subtitle: Text(widget.order.supplierReference),
           leading: Icon(TablerIcons.hash),
+        ),
+      );
+    }
+
+    if (widget.order.supplierAddress.isNotEmpty) {
+      tiles.add(
+        ListTile(
+          title: Text(L10().supplierAddress),
+          subtitle: Text(widget.order.supplierAddress),
+          leading: Icon(TablerIcons.map_pin),
+        ),
+      );
+    }
+
+    if (receivingCompany != null) {
+      tiles.add(
+        ListTile(
+          title: Text(L10().receivingCompany),
+          subtitle: Text(receivingCompany!.name),
+          leading: Icon(TablerIcons.building, color: COLOR_ACTION),
+          trailing: LinkIcon(),
+          onTap: () {
+            receivingCompany?.goToDetailPage(context);
+          },
+        ),
+      );
+    }
+
+    if (widget.order.deliveryAddress.isNotEmpty) {
+      tiles.add(
+        ListTile(
+          title: Text(L10().deliveryAddress),
+          subtitle: Text(widget.order.deliveryAddress),
+          leading: Icon(TablerIcons.map_pin),
         ),
       );
     }

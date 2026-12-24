@@ -303,6 +303,7 @@ class InvenTreeModel {
     String title, {
     Map<String, dynamic> fields = const {},
     Function(dynamic)? onSuccess,
+    APIFormWidgetState? formHandler,
   }) async {
     if (fields.isEmpty) {
       fields = formFields();
@@ -316,6 +317,7 @@ class InvenTreeModel {
       modelData: jsondata,
       onSuccess: onSuccess,
       method: "PATCH",
+      formHandler: formHandler,
     );
   }
 

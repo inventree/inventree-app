@@ -8,6 +8,37 @@ import "package:inventree/widget/company/company_detail.dart";
 import "package:inventree/widget/company/supplier_part_detail.dart";
 
 /*
+ * The InvenTreeAddress class represents an address associated with a company
+ */
+class InvenTreeAddress extends InvenTreeModel {
+  InvenTreeAddress() : super();
+
+  InvenTreeAddress.fromJson(Map<String, dynamic> json) : super.fromJson(json);
+
+  @override
+  InvenTreeModel createFromJson(Map<String, dynamic> json) =>
+      InvenTreeAddress.fromJson(json);
+
+  @override
+  String get URL => "company/address/";
+
+  static const String MODEL_TYPE = "address";
+
+  // Note: The title is not provided in "brief" address data
+  String get title => getString("title");
+
+  // Return a single line representation of this address
+  String get fullAddress => [
+    "line1",
+    "line2",
+    "postal_code",
+    "postal_city",
+    "province",
+    "country",
+  ].map((key) => getString(key).trim()).where((s) => s.isNotEmpty).join(", ");
+}
+
+/*
  * The InvenTreeCompany class represents the Company model in the InvenTree database.
  */
 

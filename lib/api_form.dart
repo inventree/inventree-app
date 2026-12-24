@@ -898,6 +898,12 @@ class APIFormField {
         String name = (data["name"] ?? "") as String;
         String role = (data["role"] ?? "") as String;
         return ListTile(title: Text(name), subtitle: Text(role));
+      case InvenTreeAddress.MODEL_TYPE:
+        var address = InvenTreeAddress.fromJson(data);
+        return ListTile(
+          title: Text(address.title),
+          subtitle: Text(address.fullAddress),
+        );
       case InvenTreeCompany.MODEL_TYPE:
         var company = InvenTreeCompany.fromJson(data);
         return ListTile(
