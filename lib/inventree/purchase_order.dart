@@ -4,6 +4,7 @@ import "package:inventree/helpers.dart";
 import "package:inventree/inventree/company.dart";
 import "package:inventree/inventree/model.dart";
 import "package:inventree/inventree/orders.dart";
+import "package:inventree/inventree/part.dart";
 import "package:inventree/widget/order/extra_line_detail.dart";
 import "package:inventree/widget/order/purchase_order_detail.dart";
 import "package:inventree/widget/progress.dart";
@@ -237,6 +238,91 @@ class InvenTreePOLineItem extends InvenTreeOrderLine {
 
   Map<String, dynamic> get destinationDetail => getMap("destination_detail");
 
+  /*
+   * Construct the set of form fields for receiving this line item into stock.
+   *
+   * Some fields are only displayed if they are relevant to the part,
+   * or enabled (and supported) by the server.
+   */
+  Future<Map<String, Map<String, dynamic>>> receiveFormFields({
+    int? destination,
+    double? quantity,
+    String? barcode,
+  }) async {
+    final InvenTreePart? internalPart = part;
+    final bool trackable = internalPart?.isTrackable ?? false;
+
+    final bool expiryEnabled = await api.getGlobalBooleanSetting(
+      "STOCK_ENABLE_EXPIRY",
+    );
+
+    final bool projectCodesEnabled =
+        api.supportsReceiveProjectCode &&
+        await api.getGlobalBooleanSetting(
+          "PROJECT_CODES_ENABLED",
+          backup: true,
+        );
+
+    // Next available serial number. This is only displayed as a hint,
+    // as entering serial numbers is optional when receiving items
+    String nextSerial = "";
+
+    if (internalPart != null && trackable) {
+      final response = await api.get(
+        internalPart.serialNumbersUrl,
+        expectedStatusCode: null,
+      );
+
+      if (response.successful() && response.data is Map) {
+        nextSerial = (response.data["next"] ?? "").toString();
+      }
+    }
+
+    return {
+      "line_item": {
+        "parent": "items",
+        "nested": true,
+        "hidden": true,
+        "value": pk,
+      },
+      "quantity": {
+        "parent": "items",
+        "nested": true,
+        "value": quantity ?? outstanding,
+      },
+      "location": {
+        if (destination != null && destination > 0) "value": destination,
+      },
+      "status": {"parent": "items", "nested": true},
+      "batch_code": {"parent": "items", "nested": true},
+      if (trackable)
+        "serial_numbers": {
+          "parent": "items",
+          "nested": true,
+          if (nextSerial.isNotEmpty) "placeholder": nextSerial,
+        },
+      if (expiryEnabled) "expiry_date": {"parent": "items", "nested": true},
+      "packaging": {"parent": "items", "nested": true},
+      // The server only applies the default project code if none is submitted,
+      // so the same default (line item, then order) must be provided here
+      if (projectCodesEnabled)
+        "project_code": {
+          "parent": "items",
+          "nested": true,
+          "value": jsondata["project_code"] ?? orderDetail["project_code"],
+        },
+      "note": {"parent": "items", "nested": true},
+      "barcode": {
+        "parent": "items",
+        "nested": true,
+        "type": "barcode",
+        "label": L10().barcodeAssign,
+        "value": barcode,
+        "required": false,
+      },
+    };
+  }
+
   // Receive this line item into stock
   Future<void> receive(
     BuildContext context, {
@@ -252,37 +338,21 @@ class InvenTreePOLineItem extends InvenTreeOrderLine {
 
     destination ??= (orderDetail["destination"]) as int?;
 
-    quantity ??= outstanding;
-
-    // Construct form fields
-    Map<String, dynamic> fields = {
-      "line_item": {
-        "parent": "items",
-        "nested": true,
-        "hidden": true,
-        "value": pk,
-      },
-      "quantity": {"parent": "items", "nested": true, "value": quantity},
-      "location": {},
-      "status": {"parent": "items", "nested": true},
-      "batch_code": {"parent": "items", "nested": true},
-      "barcode": {
-        "parent": "items",
-        "nested": true,
-        "type": "barcode",
-        "label": L10().barcodeAssign,
-        "value": barcode,
-        "required": false,
-      },
-    };
-
-    if (destination != null && destination > 0) {
-      fields["location"]?["value"] = destination;
-    }
-
     InvenTreePurchaseOrder? order = purchaseOrder;
 
     if (order != null) {
+      showLoadingOverlay();
+      final fields = await receiveFormFields(
+        destination: destination,
+        quantity: quantity,
+        barcode: barcode,
+      );
+      hideLoadingOverlay();
+
+      if (!context.mounted) {
+        return;
+      }
+
       await launchApiForm(
         context,
         L10().receiveItem,

@@ -379,6 +379,9 @@ class InvenTreeAPI {
   // Ref: https://github.com/inventree/InvenTree/pull/13101
   bool get supportsAuditLog => apiVersion >= 566;
 
+  // Can a project code be specified when receiving items against a PurchaseOrder?
+  bool get supportsReceiveProjectCode => apiVersion >= 595;
+
   // Cached list of plugins (refreshed when we connect to the server)
   List<InvenTreePlugin> _plugins = [];
 
