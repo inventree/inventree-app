@@ -74,7 +74,7 @@ class _PaginatedBuildItemListState
 
   @override
   Map<String, String> get orderingOptions => {
-    "stock_item": L10().stockItem,
+    "part": L10().part,
     "quantity": L10().quantity,
   };
 

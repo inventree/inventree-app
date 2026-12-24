@@ -14,6 +14,7 @@
 - Add "linear barcode" scan mode to the camera scanner, for labels with multiple stacked barcodes
 - Camera scanner selects the barcode closest to the center when multiple barcodes are in view
 - Fix camera scan area not matching the displayed overlay
+- Remove list filters which had no effect, and fix sorting of allocated stock for build orders
 
 ### 1.1.0 - November 2026
 ---

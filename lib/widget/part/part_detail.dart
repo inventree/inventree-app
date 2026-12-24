@@ -692,21 +692,6 @@ class _PartDisplayState extends RefreshableState<PartDetailWidget> {
       );
     }
 
-    // Tiles for "component" part
-    if (part.isComponent && part.usedInCount > 0) {
-      tiles.add(
-        ListTile(
-          title: Text(L10().usedIn),
-          subtitle: Text(L10().usedInDetails),
-          leading: Icon(TablerIcons.sitemap),
-          trailing: LargeText("${part.usedInCount}"),
-          onTap: () {
-            // TODO: Show assemblies which use this part
-          },
-        ),
-      );
-    }
-
     if (part.isPurchaseable) {
       if (supplierPartCount > 0) {
         tiles.add(

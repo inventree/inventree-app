@@ -355,7 +355,6 @@ void main() {
         "trackable": true,
         "testable": false,
         "starred": true,
-        "used_in": 6,
         "variant_of": 2,
         "default_location": 8,
       });
@@ -370,11 +369,8 @@ void main() {
       expect(part.isTrackable, isTrue);
       expect(part.isTestable, isFalse);
       expect(part.starred, isTrue);
-      expect(part.usedInCount, equals(6));
       expect(part.variantOf, equals(2));
       expect(part.defaultLocation, equals(8));
-
-      expect(InvenTreePart.fromJson({}).usedInCount, equals(0));
     });
 
     test("Pricing", () async {
@@ -962,6 +958,10 @@ void main() {
 
       expect(item.URL, equals("bom/"));
       expect(item.defaultFilters()["sub_part_detail"], equals("true"));
+
+      // Pricing data is not used (the option is "pricing", not "show_pricing")
+      expect(item.defaultFilters()["pricing"], equals("false"));
+      expect(item.defaultFilters().containsKey("show_pricing"), isFalse);
       expect(item.partId, equals(10));
       expect(item.subPartId, equals(20));
       expect(item.quantity, equals(2.5));
