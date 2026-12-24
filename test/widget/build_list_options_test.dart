@@ -49,6 +49,15 @@ void main() {
   ) async {
     await pumpScreen(tester, Scaffold(body: list));
 
+    // Wait for the list to load. This opens the (shared) preferences database,
+    // which would never finish opening if the test ended before then,
+    // and so would block any later test which uses it.
+    await waitUntil(
+      tester,
+      () => find.byType(NoResultsWidget).evaluate().isNotEmpty,
+      reason: "List did not finish loading",
+    );
+
     return tester.state<PaginatedSearchState<PaginatedSearchWidget>>(
       find.byWidget(list),
     );

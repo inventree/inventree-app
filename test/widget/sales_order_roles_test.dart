@@ -51,6 +51,9 @@ void main() {
   late FakeInvenTreeServer server;
 
   setUp(() async {
+    // Images are displayed, so do not share the image cache between tests
+    useNewTempDirectory();
+
     server = await FakeInvenTreeServer.start(apiVersion: 586);
 
     server.always(
