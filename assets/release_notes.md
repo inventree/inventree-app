@@ -9,6 +9,7 @@
 - Improved allocation display for build orders
 - Multiple bug fixes for build order support
 - Improved role management for BOM items
+- Hide sales order actions which the user does not have permission to perform
 - Bug fix for stock item test results display
 - Bug fixes for stock adjustment actions
 - Handle timeout of label printing and notify the user

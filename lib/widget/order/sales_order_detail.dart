@@ -170,7 +170,8 @@ class _SalesOrderDetailState extends RefreshableState<SalesOrderDetailWidget> {
       );
     }
 
-    if (widget.order.isPending) {
+    // Order actions require the "change" permission
+    if (widget.order.canEdit && widget.order.isPending) {
       actions.add(
         SpeedDialChild(
           child: Icon(TablerIcons.send, color: COLOR_ACTION),
@@ -182,7 +183,7 @@ class _SalesOrderDetailState extends RefreshableState<SalesOrderDetailWidget> {
       );
     }
 
-    if (widget.order.isOpen) {
+    if (widget.order.canEdit && widget.order.isOpen) {
       actions.add(
         SpeedDialChild(
           child: Icon(TablerIcons.circle_x, color: COLOR_DANGER),
