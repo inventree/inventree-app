@@ -705,11 +705,41 @@
   "filterInProductionDetail": "Show parts in production",
   "@filterInProductionDetail": {},
 
+  "filterLocked": "Locked",
+  "@filterLocked": {},
+
+  "filterLockedDetail": "Show locked parts",
+  "@filterLockedDetail": {},
+
+  "filterLowStock": "Low Stock",
+  "@filterLowStock": {},
+
+  "filterLowStockDetail": "Show parts which are below their minimum stock level",
+  "@filterLowStockDetail": {},
+
+  "filterOnOrder": "On Order",
+  "@filterOnOrder": {},
+
+  "filterOnOrderDetail": "Show parts which are on order",
+  "@filterOnOrderDetail": {},
+
   "filterPrimary": "Primary",
   "@filterPrimary": {},
 
   "filterPrimaryDetail": "Show primary supplier parts",
   "@filterPrimaryDetail": {},
+
+  "filterPurchaseable": "Purchaseable",
+  "@filterPurchaseable": {},
+
+  "filterPurchaseableDetail": "Show parts which can be purchased",
+  "@filterPurchaseableDetail": {},
+
+  "filterSalable": "Salable",
+  "@filterSalable": {},
+
+  "filterSalableDetail": "Show parts which can be sold",
+  "@filterSalableDetail": {},
 
   "filterSerialized": "Serialized",
   "@filterSerialized": {},
@@ -717,11 +747,23 @@
   "filterSerializedDetail": "Show serialized stock items",
   "@filterSerializedDetail": {},
 
+  "filterStarred": "Subscribed",
+  "@filterStarred": {},
+
+  "filterStarredDetail": "Show parts you are subscribed to",
+  "@filterStarredDetail": {},
+
   "filterTemplate": "Template",
   "@filterTemplate": {},
 
   "filterTemplateDetail": "Show template parts",
   "@filterTemplateDetail": {},
+
+  "filterTestable": "Testable",
+  "@filterTestable": {},
+
+  "filterTestableDetail": "Show testable parts",
+  "@filterTestableDetail": {},
 
   "filterTrackable": "Trackable",
   "@filterTrackable": {},
@@ -1955,6 +1997,9 @@
 
   "totalPrice": "Total Price",
   "@totalPrice": {},
+
+  "totalStock": "Total Stock",
+  "@totalStock": {},
 
   "trackingNumber": "Tracking Number",
   "@trackingNumber": {},
