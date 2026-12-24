@@ -13,6 +13,25 @@ import "package:inventree/api_form.dart";
 import "package:inventree/l10.dart";
 
 /*
+ * Custom form handler for editing a PurchaseOrder.
+ * The available delivery addresses depend on the selected receiving company.
+ */
+class PurchaseOrderFormState extends APIFormWidgetState {
+  @override
+  void onValueChanged(String field, dynamic value) {
+    if (field == "receiving_company") {
+      for (final formField in widget.fields) {
+        if (formField.name == "delivery_address") {
+          formField.data["filters"] = {if (value != null) "company": value};
+        }
+      }
+    }
+
+    super.onValueChanged(field, value);
+  }
+}
+
+/*
  * Class representing an individual PurchaseOrder instance
  */
 class InvenTreePurchaseOrder extends InvenTreeOrder {
@@ -52,6 +71,7 @@ class InvenTreePurchaseOrder extends InvenTreeOrder {
       },
       "supplier_reference": {},
       "description": {},
+      "order_currency": {},
       "project_code": {},
       "destination": {},
       "start_date": {},
@@ -62,6 +82,28 @@ class InvenTreePurchaseOrder extends InvenTreeOrder {
         "filters": {"company": supplierId},
       },
     };
+
+    // Addresses can only be selected once the order has been created,
+    // as the available options depend on the associated companies
+    if (pk > 0) {
+      fields["address"] = {
+        "filters": {"company": supplierId},
+      };
+
+      if (api.supportsPurchaseOrderDeliveryAddress) {
+        fields["receiving_company"] = {
+          "filters": {"is_internal": true},
+          // Ignore the default value provided by the server (for new orders),
+          // otherwise it would be applied when editing an order without one
+          "default": null,
+        };
+        fields["delivery_address"] = {
+          "filters": {
+            if (receivingCompanyId > 0) "company": receivingCompanyId,
+          },
+        };
+      }
+    }
 
     return fields;
   }
@@ -87,6 +129,16 @@ class InvenTreePurchaseOrder extends InvenTreeOrder {
 
   int get destinationId => getInt("destination");
 
+  int get receivingCompanyId => getInt("receiving_company");
+
+  // Address of the supplier
+  String get supplierAddress =>
+      InvenTreeAddress.fromJson(getMap("address_detail")).fullAddress;
+
+  // Address to which the goods are delivered
+  String get deliveryAddress =>
+      InvenTreeAddress.fromJson(getMap("delivery_address_detail")).fullAddress;
+
   bool get isOpen => api.PurchaseOrderStatus.isNameIn(logicalStatus, [
     "PENDING",
     "PLACED",
@@ -98,6 +150,10 @@ class InvenTreePurchaseOrder extends InvenTreeOrder {
 
   bool get isPlaced =>
       api.PurchaseOrderStatus.isNameIn(logicalStatus, ["PLACED"]);
+
+  // Can this order be placed on hold?
+  bool get canHold =>
+      api.PurchaseOrderStatus.isNameIn(logicalStatus, ["PENDING", "PLACED"]);
 
   bool get isFailed => api.PurchaseOrderStatus.isNameIn(logicalStatus, [
     "CANCELLED",
@@ -130,6 +186,17 @@ class InvenTreePurchaseOrder extends InvenTreeOrder {
 
     showLoadingOverlay();
     await api.post("${url}issue/", expectedStatusCode: 201);
+    hideLoadingOverlay();
+  }
+
+  /// Place this order on hold
+  Future<void> holdOrder() async {
+    if (!canHold) {
+      return;
+    }
+
+    showLoadingOverlay();
+    await api.post("${url}hold/", expectedStatusCode: 201);
     hideLoadingOverlay();
   }
 

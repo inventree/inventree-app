@@ -538,6 +538,9 @@
   "deleteSuccess": "Delete operation successful",
   "@deleteSuccess": {},
 
+  "deliveryAddress": "Delivery Address",
+  "@deliveryAddress": {},
+
   "deliveryDate": "Delivery Date",
   "@deliveryDate": {},
 
@@ -1417,6 +1420,9 @@
   "receiveItem": "Receive Item",
   "@receiveItem": {},
 
+  "receivingCompany": "Receiving Company",
+  "@receivingCompany": {},
+
   "receivedItem": "Received Stock Item",
   "@receivedItem": {},
 
@@ -1909,6 +1915,9 @@
 
   "supplier": "Supplier",
   "@supplier": {},
+
+  "supplierAddress": "Supplier Address",
+  "@supplierAddress": {},
 
   "supplierPart": "Supplier Part",
   "@supplierPart": {},

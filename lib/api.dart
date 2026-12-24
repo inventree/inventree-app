@@ -363,6 +363,11 @@ class InvenTreeAPI {
   // Ref: https://github.com/inventree/InvenTree/pull/11971
   bool get supportsMultiNotes => apiVersion >= 537;
 
+  // Does the server support the "receiving_company" and "delivery_address"
+  // fields on the PurchaseOrder model?
+  // Ref: https://github.com/inventree/InvenTree/pull/9768
+  bool get supportsPurchaseOrderDeliveryAddress => apiVersion >= 558;
+
   // Does the server support the "pricing" user role?
   // (Pricing endpoints also moved to the /api/pricing/ namespace)
   // Ref: https://github.com/inventree/InvenTree/pull/13034

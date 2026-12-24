@@ -15,6 +15,7 @@
 - Additional filtering and sorting options for part lists
 - Add "linear barcode" scan mode to the camera scanner, for labels with multiple stacked barcodes
 - Camera scanner selects the barcode closest to the center when multiple barcodes are in view
+- Support "hold" action, order currency and address fields for purchase orders
 - Fix camera scan area not matching the displayed overlay
 
 ### 1.1.0 - November 2026
