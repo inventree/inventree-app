@@ -354,6 +354,10 @@ class InvenTreeAPI {
   // Ref: https://github.com/inventree/InvenTree/pull/12011
   bool get supportsStockItemCreationDate => apiVersion >= 496;
 
+  // Does the server support the "on_order" filter for the Part list?
+  // Ref: https://github.com/inventree/InvenTree/pull/12471
+  bool get supportsPartOnOrderFilter => apiVersion >= 529;
+
   // Does the server support the "multi notes" API?
   // (Multiple HTML notes may be attached to a single model instance)
   // Ref: https://github.com/inventree/InvenTree/pull/11971

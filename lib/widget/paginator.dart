@@ -316,7 +316,9 @@ abstract class PaginatedSearchState<T extends PaginatedSearchWidget>
    */
   Future<void> _fetchPage(int pageKey) async {
     try {
-      Map<String, String> params = widget.filters;
+      // Copy the filters, so that user selected options are not written back
+      // to the filters which were provided to this widget
+      Map<String, String> params = Map<String, String>.from(widget.filters);
 
       // Include user search term
       if (searchTerm.isNotEmpty) {
