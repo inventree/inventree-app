@@ -18,6 +18,7 @@
 - Bug fix for part pricing display
 - Support serial numbers, expiry date, packaging, project code and notes when receiving purchase order items
 - Fix handling of form response data for stock item creation
+- Fix error when the loading indicator is quickly hidden and shown again
 - Multiple bug fixes for build order support
 
 ### 1.1.0 - November 2026
