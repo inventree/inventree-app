@@ -1,17 +1,9 @@
-### 1.1.1 - November 2026
+### 1.2.0 - December 2026
 ---
 
-- Fix incorrect allocation count in build detail widget
-- Fix "new version available" notice showing in "About" view when app is up to date
-- Bug fix for part pricing display
-- Support serial numbers, expiry date, packaging, project code and notes when receiving purchase order items
-- Fix handling of form response data for stock item creation
 - Improved allocation display for build orders
-- Multiple bug fixes for build order support
 - Improved role management for BOM items
 - Hide sales order actions which the user does not have permission to perform
-- Bug fix for stock item test results display
-- Bug fixes for stock adjustment actions
 - Handle timeout of label printing and notify the user
 - Additional filtering and sorting options for part lists
 - Add "linear barcode" scan mode to the camera scanner, for labels with multiple stacked barcodes
@@ -19,6 +11,14 @@
 - Support "hold" action, order currency and address fields for purchase orders
 - Fix camera scan area not matching the displayed overlay
 - Remove list filters which had no effect, and fix sorting of allocated stock for build orders
+- Bug fix for stock item test results display
+- Bug fixes for stock adjustment actions
+- Fix incorrect allocation count in build detail widget
+- Fix "new version available" notice showing in "About" view when app is up to date
+- Bug fix for part pricing display
+- Support serial numbers, expiry date, packaging, project code and notes when receiving purchase order items
+- Fix handling of form response data for stock item creation
+- Multiple bug fixes for build order support
 
 ### 1.1.0 - November 2026
 ---
