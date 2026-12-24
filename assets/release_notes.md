@@ -4,6 +4,7 @@
 - Fix incorrect allocation count in build detail widget
 - Fix "new version available" notice showing in "About" view when app is up to date
 - Bug fix for part pricing display
+- Support serial numbers, expiry date, packaging, project code and notes when receiving purchase order items
 - Fix handling of form response data for stock item creation
 - Improved allocation display for build orders
 - Multiple bug fixes for build order support
