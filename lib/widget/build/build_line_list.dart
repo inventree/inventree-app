@@ -50,11 +50,6 @@ class _PaginatedBuildLineListState
       "help_text": L10().allocatedFilterDetail,
       "tristate": true,
     },
-    "completed": {
-      "label": L10().complete,
-      "help_text": L10().completedFilterDetail,
-      "tristate": true,
-    },
   };
 
   @override

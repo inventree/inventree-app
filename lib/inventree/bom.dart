@@ -26,7 +26,7 @@ class InvenTreeBomItem extends InvenTreeModel {
     return {
       "sub_part_detail": "true",
       "part_detail": "true",
-      "show_pricing": "false",
+      "pricing": "false",
     };
   }
 

@@ -245,7 +245,6 @@ class InvenTreeStockItem extends InvenTreeModel {
     return {
       "part_detail": "true",
       "location_detail": "true",
-      "supplier_detail": "true",
       "supplier_part_detail": "true",
       "cascade": "false",
     };

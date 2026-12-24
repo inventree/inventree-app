@@ -360,10 +360,6 @@ class InvenTreePart extends InvenTreeModel {
   // Get the number of units being build for this Part
   double get building => getDouble("building");
 
-  // Get the number of BOMs this Part is used in (if it is a component)
-  int get usedInCount =>
-      jsondata.containsKey("used_in") ? getInt("used_in", backup: 0) : 0;
-
   bool get isAssembly => getBool("assembly");
 
   bool get isComponent => getBool("component");
