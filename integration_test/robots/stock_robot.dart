@@ -31,7 +31,7 @@ class StockRobot {
 
   // From the part page
   Future<void> openNewItemForm() async {
-    await _openAction(PartDetailWidget, "New Stock Item");
+    await screen.openAction(PartDetailWidget, "New Stock Item");
     await screen.waitForOne(
       screen.field("Batch Code"),
       "the form for a new stock item",
@@ -46,11 +46,11 @@ class StockRobot {
     await screen.enter("Batch Code", batch);
   }
 
-  Future<void> saveNewItem() => _save(TablerIcons.device_floppy);
+  Future<void> saveNewItem() => screen.saveForm(TablerIcons.device_floppy);
 
   // From the stock item page
   Future<void> openCountForm() async {
-    await _openAction(StockDetailWidget, "Count Stock");
+    await screen.openAction(StockDetailWidget, "Count Stock");
     await screen.waitForOne(screen.field("Notes"), "the form for a count");
   }
 
@@ -62,7 +62,7 @@ class StockRobot {
     await screen.enter("Notes", note);
   }
 
-  Future<void> saveCount() => _save(TablerIcons.clipboard_check);
+  Future<void> saveCount() => screen.saveForm(TablerIcons.clipboard_check);
 
   // For the cleanup only, see shownItemId()
   int shownPartId() => screen.tester
@@ -158,26 +158,5 @@ class StockRobot {
     );
 
     return labels.single;
-  }
-
-  Future<void> _openAction(Type page, String label) async {
-    await screen.tap(
-      find.descendant(
-        of: find.byType(page),
-        matching: find.byIcon(Icons.more_horiz),
-      ),
-      "the '...' button",
-    );
-    await screen.tap(find.text(label), "'${label}' in the menu");
-  }
-
-  Future<void> _save(IconData icon) async {
-    await screen.tap(
-      find.descendant(
-        of: find.byType(APIFormWidget),
-        matching: find.widgetWithIcon(IconButton, icon),
-      ),
-      "the save button of the form",
-    );
   }
 }
