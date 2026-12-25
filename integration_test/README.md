@@ -38,3 +38,4 @@ which it starts itself. If they fail, the server log and the device log are atta
 - `robots/`: taps and checks, one file per area of the app.
 - `support/screen.dart`: waiting, tapping and reading the screen.
 - `support/test_server.dart`: direct access to the server, to check what was saved and to clean up.
+- `support/test_purchase_order.dart`: a placed purchase order made for one test, and its cleanup.

@@ -74,6 +74,28 @@ class TestServer {
     return records;
   }
 
+  /*
+   * Records at [path] where the server finds [text] in any field, at most 100.
+   * Compare the field you mean: other fields and parts of a text match too.
+   */
+  Future<List<Map<String, dynamic>>> search(String path, String text) async {
+    final response = await _send("GET", path, {"search": text, "limit": "100"});
+    _expectStatus(response, [200], "GET ${path}?search=${text}");
+
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    return (data["results"] as List).cast<Map<String, dynamic>>();
+  }
+
+  // What the server suggests for [field] of a new record, e.g. the next free reference
+  Future<String> suggestedValue(String path, String field) async {
+    final response = await _send("OPTIONS", path);
+    _expectStatus(response, [200], "OPTIONS ${path}");
+
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    final fields = (data["actions"] as Map)["POST"] as Map;
+    return (fields[field] as Map)["default"] as String;
+  }
+
   // The record with this ID, or null if it does not exist
   Future<Map<String, dynamic>?> get(String path, int id) async {
     final response = await _send("GET", "${path}${id}/");
@@ -212,6 +234,6 @@ class TestServer {
   void _expectStatus(http.Response response, List<int> expected, String what) {
     if (expected.contains(response.statusCode)) return;
 
-    throw StateError("${what}: ${response.statusCode} ${response.body}");
+    throw HttpException("${what}: ${response.statusCode} ${response.body}");
   }
 }

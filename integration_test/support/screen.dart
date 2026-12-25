@@ -1,7 +1,9 @@
 import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
 
+import "package:inventree/api_form.dart";
 import "package:inventree/main.dart" as app;
+import "package:inventree/widget/refreshable_state.dart";
 
 /*
  * Waiting, tapping and reading the screen.
@@ -53,6 +55,39 @@ class Screen {
     await tester.pump();
   }
 
+  /*
+   * True once a page has its data from the server.
+   * Nothing on the screen tells: until then a page can show starting values, such as 0.
+   */
+  bool isLoaded(Type page) {
+    final finder = find.byType(page);
+
+    return finder.evaluate().length == 1 &&
+        tester.state<RefreshableState>(finder).loaded;
+  }
+
+  // The menu behind the round "..." button of a page
+  Finder actionMenu(Type page) => find.descendant(
+    of: find.byType(page),
+    matching: find.byIcon(Icons.more_horiz),
+  );
+
+  Future<void> openAction(Type page, String label) async {
+    await tap(actionMenu(page), "the '...' button");
+    await tap(find.text(label), "'${label}' in the menu");
+  }
+
+  // The save button of a form has no label, and its icon depends on the form
+  Future<void> saveForm(IconData icon) async {
+    await tap(
+      find.descendant(
+        of: find.byType(APIFormWidget),
+        matching: find.widgetWithIcon(IconButton, icon),
+      ),
+      "the save button of the form",
+    );
+  }
+
   Finder field(String label) => find.byWidgetPredicate((widget) {
     if (widget is! TextField) return false;
 
@@ -94,6 +129,16 @@ class Screen {
     if (finder.evaluate().length != 1) return null;
 
     return textsIn(finder)..remove(title);
+  }
+
+  // The same for a title which several rows can have: one list of texts per row
+  List<List<String>> allRowTexts(Type page, String title) {
+    final finder = row(page, title);
+
+    return [
+      for (int i = 0; i < finder.evaluate().length; i++)
+        textsIn(finder.at(i))..remove(title),
+    ];
   }
 
   List<String> textsIn(Finder finder) => tester
