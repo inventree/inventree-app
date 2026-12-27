@@ -280,7 +280,7 @@
   "@completeOrder": {},
   "completeOrderConfirm": "Möchten Sie diesen Auftrag wirklich abschließen?",
   "@completeOrderConfirm": {},
-  "completedFilterDetail": "Show completed items",
+  "completedFilterDetail": "Fertiggestellte Teile anzeigen",
   "@completedFilterDetail": {},
   "completionDate": "Abgeschlossen am",
   "@completionDate": {},
@@ -1501,7 +1501,7 @@
       }
     }
   },
-  "supplierPartMissing": "Supplier part not defined",
+  "supplierPartMissing": "Lieferantenteil nicht definiert",
   "@supplierPartMissing": {},
   "unsupportedFieldType": "Unsupported field type: '{type}' for field '{field}'",
   "@unsupportedFieldType": {
