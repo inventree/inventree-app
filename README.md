@@ -31,7 +31,7 @@ We provide direct downloads for Android users - view our [download page via pola
 
 ## User Documentation
 
-User documentation for the InvenTree mobile app can be found [within the InvenTree documentation](https://inventree.readthedocs.io/en/latest/app/app/).
+User documentation for the InvenTree mobile app can be found [within the InvenTree documentation](https://inventree.readthedocs.io/en/latest/app/).
 
 ## Developer Documentation
 
